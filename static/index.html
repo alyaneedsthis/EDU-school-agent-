@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EduAgent · Future International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="mark">EA</div>
+      <div>
+        <p class="eyebrow">Future International School</p>
+        <h1>EduAgent</h1>
+        <p class="teacher" id="teacher-line">Ms. Sarah Ahmed · Grade 11 Physics</p>
+      </div>
+      <div class="ai-pill" id="ai-pill">Checking AI…</div>
+    </aside>
+
+    <header class="top">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="briefing">Morning Briefing</button>
+        <button class="tab" data-tab="documents">Documents</button>
+        <button class="tab" data-tab="chat">Chatbot</button>
+        <button class="tab" data-tab="scheduler">Scheduler</button>
+        <button class="tab" data-tab="approvals">Approval Center</button>
+      </nav>
+      <p class="guard">Drafts only · never sends email · never edits official grades</p>
+    </header>
+
+    <main>
+      <section id="tab-briefing" class="panel active">
+        <div class="hero">
+          <div>
+            <p class="eyebrow" id="brief-date"></p>
+            <h2>Morning briefing</h2>
+            <p class="lede"></p>
+          </div>
+          <button class="btn" id="refresh-briefing">Refresh</button>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <article class="card narrative">
+          <h3>Today’s note</h3>
+          <p id="narrative">Loading classroom data…</p>
+        </article>
+        <div class="split">
+          <article class="card">
+            <h3>At-risk students</h3>
+            <div id="risk-table"></div>
+          </article>
+          <article class="card">
+            <h3>Upcoming scheduled work</h3>
+            <div id="upcoming"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-documents" class="panel">
+        <div class="hero">
+          <div>
+            <h2>Document search &amp; upload</h2>
+            <p class="lede">Parse PDF, TXT, CSV, or Markdown. Curriculum is indexed for search, quizzes, and chat. Rosters feed the risk engine.</p>
+          </div>
+        </div>
+        <div class="split">
+          <article class="card">
+            <h3>Curriculum upload</h3>
+            <form id="doc-form" class="stack">
+              <input type="file" name="file" accept=".pdf,.txt,.md,.markdown,.csv" required />
+              <button class="btn" type="submit">Extract &amp; index</button>
+            </form>
+            <p class="hint">Sample file in <code>sample_data/grade11_physics_curriculum.md</code></p>
+            <div id="doc-status"></div>
+          </article>
+          <article class="card">
+            <h3>Roster / grades upload</h3>
+            <form id="roster-form" class="stack">
+              <input type="file" name="file" accept=".pdf,.txt,.md,.csv" required />
+              <button class="btn secondary" type="submit">Parse &amp; flag at-risk</button>
+            </form>
+            <p class="hint">Needs name, grade, attendance. Sample: <code>sample_data/physics_roster.csv</code></p>
+            <div id="roster-status"></div>
+          </article>
+        </div>
+        <article class="card">
+          <h3>Search indexed text</h3>
+          <form id="search-form" class="row">
+            <input type="search" id="search-q" placeholder="e.g. conservation of momentum" />
+            <button class="btn" type="submit">Search</button>
+          </form>
+          <div id="search-results"></div>
+        </article>
+        <article class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3>Indexed files</h3>
+    <button class="btn ghost" onclick="clearDocuments()">Clear All Files</button>
+    </div>
+          <h3>Indexed files</h3>
+          <div id="doc-list"></div>
+        </article>
+      </section>
+
+      <section id="tab-chat" class="panel">
+        <div class="hero">
+          <div>
+            <h2>Classroom chatbot</h2>
+            <p class="lede">Live model call using indexed curriculum and current flags. If you ask EduAgent to email home or change a grade, it will refuse and offer a draft instead.</p>
+          </div>
+        </div>
+        <div class="chat-wrap">
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="row">
+            <input id="chat-input" autocomplete="off" placeholder="Ask about Newton’s laws, a flagged student, or a lab idea…" />
+            <button class="btn" type="submit">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-scheduler" class="panel">
+        <div class="hero">
+          <div>
+            <h2>Quiz scheduler &amp; generator</h2>
+            <p class="lede">Pick a date and topic. EduAgent calls the live API, writes a 5-question multiple-choice quiz from indexed documents, and parks it in the Approval Center.</p>
+          </div>
+        </div>
+        <article class="card">
+          <form id="schedule-form" class="grid-form">
+            <label>Date <input type="date" name="item_date" required /></label>
+            <label>Topic <input type="text" name="topic" placeholder="Impulse and momentum" required /></label>
+            <label>Type
+              <select name="item_type">
+                <option value="quiz">5-question quiz</option>
+                <option value="lesson">Lesson outline</option>
+              </select>
+            </label>
+            <button class="btn" type="submit">Generate draft</button>
+          </form>
+          <div id="schedule-status"></div>
+        </article>
+        <article class="card">
+          <h3>Lesson planner</h3>
+          <form id="lesson-form" class="grid-form">
+            <label>Topic <input type="text" name="topic" placeholder="Free-body diagrams" required /></label>
+            <label>Minutes <input type="number" name="duration_minutes" value="45" min="20" max="120" /></label>
+            <label>Period <input type="text" name="class_period" value="Period 3" /></label>
+            <button class="btn secondary" type="submit">Draft lesson plan</button>
+          </form>
+          <div id="lesson-status"></div>
+        </article>
+        <article class="card">
+          <h3>Calendar queue</h3>
+          <div id="schedule-list"></div>
+        </article>
+      </section>
+
+      <section id="tab-approvals" class="panel">
+        <div class="hero">
+          <div>
+            <h2>Approval Center</h2>
+            <p class="lede">Every lesson, quiz, parent email, and support action stays a draft until you approve it. Approval still does not send mail or touch the gradebook.</p>
+          </div>
+          <div class="row">
+            <button class="btn ghost" data-filter="draft">Drafts</button>
+            <button class="btn ghost" data-filter="approved">Approved</button>
+            <button class="btn ghost" data-filter="rejected">Rejected</button>
+            <button class="btn ghost" data-filter="">All</button>
+          </div>
+        </div>
+        <div id="approval-list"></div>
+      </section>
+    </main>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
